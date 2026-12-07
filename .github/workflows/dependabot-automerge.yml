@@ -1,11 +1,11 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
 
-# This workflow only reads trusted metadata from the base branch. It never
-# checks out or executes code from the pull request.
+# This workflow only reads pull-request metadata through the GitHub API. It
+# never checks out or executes code from the pull request.
 permissions:
   contents: write
   pull-requests: write
