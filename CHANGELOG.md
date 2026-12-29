@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+## 0.6.3 - 2026-12-29
+
 ### Changed
 
 - The README now describes installing, updating and removing through the Home Assistant Marketplace, which replaced HACS in Home Assistant 2026.11. The HACS steps are kept for older versions.
