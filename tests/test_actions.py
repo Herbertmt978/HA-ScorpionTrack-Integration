@@ -8,7 +8,6 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.scorpiontrack_portal.account_api import (
     ScorpionTrackAuthError,
@@ -18,6 +17,7 @@ from custom_components.scorpiontrack_portal.account_api import (
 from custom_components.scorpiontrack_portal.const import DOMAIN
 
 from . import setup_integration
+from .harness import MockConfigEntry
 
 
 def _entity_id(

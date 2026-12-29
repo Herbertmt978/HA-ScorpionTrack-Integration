@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest an improvement to the HACS custom integration
+description: Suggest an improvement to the ScorpionTrack Portal custom integration
 title: "[Feature]: "
 body:
   - type: dropdown

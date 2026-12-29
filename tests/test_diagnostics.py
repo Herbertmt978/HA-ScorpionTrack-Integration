@@ -11,13 +11,13 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from pyscorpiontrack import ScorpionTrackConnectionError
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.scorpiontrack_portal.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
 from . import setup_integration
+from .harness import MockConfigEntry
 
 
 @pytest.mark.parametrize(

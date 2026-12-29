@@ -75,6 +75,7 @@ class AutoMergePolicyTest(unittest.TestCase):
     def test_sensitive_packages_and_ecosystems(self) -> None:
         """Compatibility baseline, runtime pins and overrides stay manual."""
         for dependency in (
+            "pytest-homeassistant",
             "pytest-homeassistant-custom-component",
             "pyscorpiontrack",
             "cryptography",

@@ -4,7 +4,7 @@
 
 ## Scope
 
-- [ ] This pull request changes only the HACS custom integration repository.
+- [ ] This pull request changes only the custom integration repository.
 - [ ] It does not modify the approved Home Assistant Core submission.
 
 ## Compatibility
@@ -29,7 +29,7 @@
 - [ ] Config-flow coverage gate
 - [ ] Complete test suite
 - [ ] Hassfest
-- [ ] HACS validation
+- [ ] Marketplace validation
 - [ ] Release version guard
 
 ## Documentation and release impact

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from dataclasses import fields
 from datetime import UTC, datetime, timedelta
@@ -17,10 +18,6 @@ from pyscorpiontrack import (
     ScorpionTrackShare,
     ScorpionTrackVehicle,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.syrupy import (
-    HomeAssistantSnapshotExtension,
-)
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.scorpiontrack_portal.account_api import (
@@ -35,6 +32,8 @@ from custom_components.scorpiontrack_portal.const import (
     SETUP_TYPE_ACCOUNT,
     SETUP_TYPE_SHARE,
 )
+
+from .harness import HomeAssistantSnapshotExtension, MockConfigEntry
 
 
 @pytest.fixture(autouse=True)
@@ -53,10 +52,26 @@ def entity_registry_enabled_by_default() -> Iterator[None]:
         yield
 
 
+class _SnapshotExtension(HomeAssistantSnapshotExtension):
+    """Home Assistant's snapshot serializer, with one format for every version.
+
+    Home Assistant 2026.12 writes these two registry fields in full. The minimum
+    version, which the snapshots are recorded with, hides them.
+    """
+
+    def serialize(self, data: Any, **kwargs: Any) -> str:
+        """Hide the config subentry and device of a registry entry."""
+        return re.sub(
+            r"'(config_subentry_id|device_id)': .+,\n",
+            r"'\1': <ANY>,\n",
+            super().serialize(data, **kwargs),
+        )
+
+
 @pytest.fixture
 def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
     """Use Home Assistant's snapshot serializer."""
-    return snapshot.use_extension(HomeAssistantSnapshotExtension)
+    return snapshot.use_extension(_SnapshotExtension)
 
 
 @pytest.fixture

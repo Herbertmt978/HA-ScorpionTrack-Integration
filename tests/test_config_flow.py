@@ -19,7 +19,6 @@ from pyscorpiontrack import (
     ScorpionTrackShare,
     ScorpionTrackShareUnavailableError,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.scorpiontrack_portal.account_api import (
     ScorpionTrackAccountData,
@@ -38,6 +37,8 @@ from custom_components.scorpiontrack_portal.const import (
     SHARE_DEFAULT_NAME,
 )
 from custom_components.scorpiontrack_portal.utils import stable_hash
+
+from .harness import MockConfigEntry
 
 SHARE_ERRORS = [
     (ScorpionTrackShareConnectionError("connection failed"), "cannot_connect"),

@@ -86,7 +86,7 @@ an installed Home Assistant environment.
 5. Write and review the title, notes, upgrade guidance, and compare link manually.
 6. Confirm the draft targets the exact green commit.
 7. Publish the release manually.
-8. Confirm HACS displays the new version. If necessary, use HACS `Update information` to refresh repository metadata.
+8. Confirm the Marketplace displays the new version. If necessary, select `Refresh information` from the repository's three-dot menu.
 
 Future releases are immutable after publication. Draft first, attach anything required, and verify every detail before publishing. The existing v0.2.0 release predates this policy and remains unchanged.
 

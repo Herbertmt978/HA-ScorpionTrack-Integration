@@ -117,13 +117,20 @@ class ScorpionTrackAccountCoordinator(DataUpdateCoordinator[ScorpionTrackAccount
     @callback
     def async_register_account_device(self) -> None:
         """Create the account device so vehicle devices can link to it."""
-        self.account_device_id = (
-            dr.async_get(self.hass)
-            .async_get_or_create(
-                config_entry_id=self.config_entry.entry_id, **self.account_device_info
+        registry = dr.async_get(self.hass)
+        entry_id = self.config_entry.entry_id
+        device: dr.DeviceEntry
+        if hasattr(registry, "async_get_or_create_from_info"):
+            device = registry.async_get_or_create_from_info(
+                config_entry_id=entry_id, device_info=self.account_device_info
             )
-            .id
-        )
+        else:
+            # Before Home Assistant 2026.11, DeviceInfo is a dictionary and the
+            # registry takes its fields as arguments.
+            device = registry.async_get_or_create(
+                config_entry_id=entry_id, **self.account_device_info
+            )
+        self.account_device_id = device.id
 
     async def async_request_account_refresh(self) -> None:
         """Force the next composite refresh to include portal-account data."""
