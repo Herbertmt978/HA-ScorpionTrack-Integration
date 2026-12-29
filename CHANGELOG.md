@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
+No changes yet.
+
+## 0.6.2 - 2026-12-29
+
 ### Changed
 
 - ScorpionTrack Portal is in the HACS default list, so the README's installation steps now start with searching for it in HACS rather than adding a custom repository.
