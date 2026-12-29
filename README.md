@@ -275,7 +275,7 @@ The portal account feed can return location data less frequently than Home Assis
 2. Open the ScorpionTrack Portal config entry's three-dot menu and select `Reconfigure`.
 3. Paste the share URL or token and submit.
 
-Hybrid mode continues to refresh authenticated account data every 5 minutes. It refreshes the optional share every 2 minutes and overlays only a position that is at least as recent as the account position. Vehicle IDs are matched first, with a unique normalised registration as a fallback. Location, speed, heading, ignition and derived status can therefore update faster without duplicating account devices or entities.
+Hybrid mode continues to refresh authenticated account data every 5 minutes. It refreshes the optional share every 2 minutes, and again with each account refresh, and overlays only a position that is at least as recent as the account position. Vehicle IDs are matched first, with a unique normalised registration as a fallback. Location, speed, heading, ignition and derived status can therefore update faster without duplicating account devices or entities.
 
 If the optional share temporarily fails, the entry remains available, retains its last newer live position, and continues using portal data for account metadata and controls. It logs once when the share becomes unavailable and once when it recovers. If the link has expired, been revoked or become invalid, a repair appears under `Settings > Repairs` until you replace or clear it. To return to account-only polling, select `Reconfigure` and clear the share.
 

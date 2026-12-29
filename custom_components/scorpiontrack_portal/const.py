@@ -31,6 +31,10 @@ FMS_ALERTS_BULK_READ_PATH = "/alerts-dashboard/bulk-read"
 ACCOUNT_SCAN_INTERVAL = timedelta(minutes=5)
 SHARE_SCAN_INTERVAL = timedelta(minutes=2)
 
+# The coordinator schedules polls from whole seconds, so one can start up to a
+# second early. Without this margin that poll would skip the account refresh.
+ACCOUNT_REFRESH_MARGIN = timedelta(seconds=1)
+
 # The portal reports a vehicle as moving only from this speed, which keeps GPS
 # drift on a parked vehicle from reading as movement.
 MOVING_SPEED_THRESHOLD_KMH = 3.0
