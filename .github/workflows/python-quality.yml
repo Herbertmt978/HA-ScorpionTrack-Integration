@@ -85,3 +85,23 @@ jobs:
           pytest tests
           --cov=custom_components.scorpiontrack_portal
           --cov-report=term-missing
+
+  test-latest:
+    name: Tests (latest Home Assistant)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      # Not pinned, so the weekly run finds what a new Home Assistant release
+      # breaks. uv.lock stays on the minimum version in hacs.json.
+      - name: Install the latest Home Assistant test package
+        run: >
+          python -m pip install
+          pytest-homeassistant pytest-cov pytest-timeout pyscorpiontrack==0.1.2
+      - name: Run complete suite on the latest Home Assistant
+        run: python -m pytest tests

@@ -4,7 +4,14 @@ All notable changes to this project are documented here.
 
 ## Unreleased
 
-No changes yet.
+### Changed
+
+- The README now describes installing, updating and removing through the Home Assistant Marketplace, which replaced HACS in Home Assistant 2026.11. The HACS steps are kept for older versions.
+- Add `connectivity` (`cloud`) to the manifest.
+
+### Fixed
+
+- Register account devices without the dictionary form of `DeviceInfo`, which Home Assistant 2026.12 deprecates and 2027.12 removes.
 
 ## 0.6.2 - 2026-12-29
 

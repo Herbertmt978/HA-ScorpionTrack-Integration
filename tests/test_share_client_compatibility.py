@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from . import setup_integration
+from .harness import MockConfigEntry
 
 SHARE_URL = (
     "https://api2.fleet.scorpiontrack.com/v1/location-shares/canonical-token/view"

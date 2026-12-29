@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to the HACS custom integration are welcome. The built-in Home Assistant implementation is maintained separately in [Herbertmt978/ScorpionTrack-Integration](https://github.com/Herbertmt978/ScorpionTrack-Integration); do not mix Core changes into a pull request for this repository.
+Contributions to this custom integration are welcome. The built-in Home Assistant implementation is maintained separately in [Herbertmt978/ScorpionTrack-Integration](https://github.com/Herbertmt978/ScorpionTrack-Integration); do not mix Core changes into a pull request for this repository.
 
 ## Before starting
 
@@ -18,7 +18,7 @@ dependency with 1.25.1, and Pillow with 13.0.0. It also uses certifi 2026.10.23,
 uv 0.13.5 and urllib3 2.8.0 in the lockfile. The historical fixture's yarl
 pin cannot satisfy patched aiohttp's requirements. Tests retain the Home
 Assistant 2026.8.0 compatibility baseline but do not use its stock dependency
-set. These changes apply to development and CI; HACS installs use the
+set. These changes apply to development and CI; Marketplace installs use the
 dependencies provided by the user's Home Assistant installation.
 
 Install [uv](https://docs.astral.sh/uv/) and Python 3.14.2 or later in the

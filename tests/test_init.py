@@ -19,7 +19,6 @@ from pyscorpiontrack import (
     ScorpionTrackInvalidTokenError,
     ScorpionTrackShareUnavailableError,
 )
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.scorpiontrack_portal.account_api import (
     ScorpionTrackAccountData,
@@ -40,7 +39,8 @@ from custom_components.scorpiontrack_portal.coordinator import (
 )
 from custom_components.scorpiontrack_portal.utils import stable_hash
 
-from . import setup_integration
+from . import find_device, setup_integration
+from .harness import MockConfigEntry
 
 
 async def test_custom_integration_is_loaded(hass: HomeAssistant) -> None:
@@ -335,7 +335,7 @@ async def test_vehicle_device_identity_is_preserved(
     entry: MockConfigEntry = request.getfixturevalue(entry_fixture)
     await setup_integration(hass, entry)
 
-    device = device_registry.async_get_device(identifiers={identifier})
+    device = find_device(device_registry, entry.entry_id, identifier)
     assert device is not None
     assert device.name == name
     assert device.manufacturer == manufacturer
@@ -351,10 +351,9 @@ async def test_account_vehicle_devices_link_to_the_account_device(
     """Vehicle devices link to the account device by registry ID."""
     await setup_integration(hass, account_config_entry)
 
-    account = device_registry.async_get_device(identifiers={(DOMAIN, "account_42")})
-    vehicle = device_registry.async_get_device(
-        identifiers={(DOMAIN, "42_vehicle_2001")}
-    )
+    entry_id = account_config_entry.entry_id
+    account = find_device(device_registry, entry_id, (DOMAIN, "account_42"))
+    vehicle = find_device(device_registry, entry_id, (DOMAIN, "42_vehicle_2001"))
     assert account is not None
     assert vehicle is not None
     assert vehicle.via_device_id == account.id

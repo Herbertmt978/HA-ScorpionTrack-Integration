@@ -8,11 +8,11 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from pyscorpiontrack import ScorpionTrackShare
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.scorpiontrack_portal.const import DOMAIN
 
 from . import setup_integration
+from .harness import MockConfigEntry
 from .test_account_api_parsing import (
     _client,
     _login_responses,

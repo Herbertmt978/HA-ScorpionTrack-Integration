@@ -21,11 +21,6 @@ from pyscorpiontrack import (
     ScorpionTrackShare,
     ScorpionTrackShareUnavailableError,
 )
-from pytest_homeassistant_custom_component.common import (
-    MockConfigEntry,
-    async_fire_time_changed,
-    snapshot_platform,
-)
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.scorpiontrack_portal.account_api import (
@@ -53,7 +48,8 @@ from custom_components.scorpiontrack_portal.sensor import (
 )
 from custom_components.scorpiontrack_portal.switch import SWITCHES
 
-from . import setup_integration
+from . import find_device, setup_integration
+from .harness import MockConfigEntry, async_fire_time_changed, snapshot_platform
 
 FIXED_NOW = datetime(2026, 10, 31, 12, 0, tzinfo=UTC)
 HYBRID_ISSUE_ID = "hybrid_share_unavailable_01SCORPIONTRACK_HYBRID_TEST"
@@ -700,13 +696,20 @@ async def test_share_removed_vehicle_device_is_removed_and_recreated(
 ) -> None:
     """A vehicle removed from the share loses its device until it returns."""
     await setup_integration(hass, share_config_entry)
-    assert device_registry.async_get_device(identifiers={(DOMAIN, "101_2001")})
+    assert find_device(
+        device_registry, share_config_entry.entry_id, (DOMAIN, "101_2001")
+    )
 
     client_mocks.share.async_get_share.return_value = replace(mock_share, vehicles=())
     await _async_advance_poll(hass, freezer, SHARE_SCAN_INTERVAL)
 
-    assert device_registry.async_get_device(identifiers={(DOMAIN, "101_2001")}) is None
-    assert device_registry.async_get_device(identifiers={(DOMAIN, "share_101")})
+    assert (
+        find_device(device_registry, share_config_entry.entry_id, (DOMAIN, "101_2001"))
+        is None
+    )
+    assert find_device(
+        device_registry, share_config_entry.entry_id, (DOMAIN, "share_101")
+    )
     assert not [
         entry
         for entry in er.async_entries_for_config_entry(
@@ -735,7 +738,9 @@ async def test_account_removed_vehicle_device_is_removed_and_recreated(
 ) -> None:
     """A vehicle removed from the account loses its device until it returns."""
     await setup_integration(hass, account_config_entry)
-    assert device_registry.async_get_device(identifiers={(DOMAIN, "42_vehicle_2001")})
+    assert find_device(
+        device_registry, account_config_entry.entry_id, (DOMAIN, "42_vehicle_2001")
+    )
 
     client_mocks.account.async_refresh_account.return_value = replace(
         mock_account, vehicles=()
@@ -743,10 +748,14 @@ async def test_account_removed_vehicle_device_is_removed_and_recreated(
     await _async_advance_poll(hass, freezer, ACCOUNT_SCAN_INTERVAL)
 
     assert (
-        device_registry.async_get_device(identifiers={(DOMAIN, "42_vehicle_2001")})
+        find_device(
+            device_registry, account_config_entry.entry_id, (DOMAIN, "42_vehicle_2001")
+        )
         is None
     )
-    assert device_registry.async_get_device(identifiers={(DOMAIN, "account_42")})
+    assert find_device(
+        device_registry, account_config_entry.entry_id, (DOMAIN, "account_42")
+    )
     assert (
         entity_registry.async_get_entity_id("device_tracker", DOMAIN, "42_2001_tracker")
         is None

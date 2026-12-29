@@ -6,13 +6,13 @@
 
 Add ScorpionTrack portal accounts, alerts and controls to Home Assistant, alongside the built-in ScorpionTrack integration.
 
-[![HACS validation](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/validate.yml)
+[![Marketplace validation](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/validate.yml)
 [![Hassfest](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/hassfest.yml/badge.svg?branch=main)](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/hassfest.yml)
 [![Python quality](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/python-quality.yml/badge.svg?branch=main)](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/actions/workflows/python-quality.yml)
 [![GitHub release](https://img.shields.io/github/v/release/Herbertmt978/HA-ScorpionTrack-Integration?display_name=tag&sort=semver)](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/releases)
 [![Licence: MIT](https://img.shields.io/github/license/Herbertmt978/HA-ScorpionTrack-Integration)](LICENSE)
 
-[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Herbertmt978&repository=HA-ScorpionTrack-Integration&category=integration)
+[![Open this repository in the Home Assistant Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Herbertmt978&repository=HA-ScorpionTrack-Integration&category=integration)
 [![Add ScorpionTrack Portal to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=scorpiontrack_portal)
 
 [Choose an integration](#choose-the-right-integration) | [Install](#installation) | [Upgrade](#upgrade-to-060) | [Set up](#setup) | [Examples](#use-cases-and-examples) | [Update or remove](#update-roll-back-or-remove) | [Privacy](#security-and-privacy) | [Support](#troubleshooting)
@@ -41,7 +41,7 @@ positions.
 | Capability | Built-in ScorpionTrack | ScorpionTrack Portal |
 | --- | --- | --- |
 | Integration domain | `scorpiontrack` | `scorpiontrack_portal` |
-| Installation | Home Assistant's integration screen | HACS or manual copy |
+| Installation | Home Assistant's integration screen | Marketplace or manual copy |
 | Data source | Shared-location API | Portal login, plus the shared-location API when a share is added |
 | Shared-location links | Yes | Yes |
 | Portal account login | No | Yes |
@@ -75,15 +75,15 @@ Treat Home Assistant backups as sensitive because they can contain integration c
 
 ## Installation
 
-### HACS
+### Marketplace
 
-ScorpionTrack Portal is in the HACS default list.
+ScorpionTrack Portal is in the Home Assistant Marketplace. Before Home Assistant 2026.11, use HACS instead, which must already be installed.
 
-1. Open HACS in Home Assistant and search for `ScorpionTrack Portal`, or use the **Open this repository in HACS** button above.
-2. Download `ScorpionTrack Portal`.
-3. Restart Home Assistant.
+1. Open `Settings > Marketplace` (or HACS) and search for `ScorpionTrack Portal`, or use the **Open this repository in the Home Assistant Marketplace** button above. The button opens HACS on versions before 2026.11.
+2. Select `Install` (`Download` in HACS).
+3. Restart Home Assistant if asked. HACS always needs a restart; the Marketplace needs one only after an update.
 
-If you added this repository as a custom repository before it joined the default list, it keeps working; you don't need to change anything.
+HACS downloads carry over to the Marketplace when you upgrade Home Assistant. If you added this repository as a custom repository before it was listed, it keeps working; you don't need to change anything.
 
 <details>
 <summary><strong>Manual installation</strong></summary>
@@ -103,8 +103,8 @@ Versions 0.3.x and earlier used the built-in `scorpiontrack` domain. Their confi
 1. Create a Home Assistant backup.
 2. Note how each ScorpionTrack entry is set up: the portal email and any share link. You will need the portal password again.
 3. Open `Settings > Devices & services` and delete every entry under `ScorpionTrack Integration`. Deleting them first also removes their old devices and entities, so the new entities can normally reuse the same entity IDs.
-4. In HACS, open this repository (listed as `ScorpionTrack Integration`, or `ScorpionTrack Portal` once HACS has refreshed it) and remove the download. Then make sure the `custom_components/scorpiontrack` directory no longer exists, and delete it if it does. While that directory exists, it still replaces the built-in integration.
-5. In HACS, select `Update information` on this repository, then download `ScorpionTrack Portal`. For a manual installation, copy `custom_components/scorpiontrack_portal` instead.
+4. In the Marketplace (HACS before Home Assistant 2026.11), open this repository (listed as `ScorpionTrack Integration`, or `ScorpionTrack Portal` once its information has been refreshed) and uninstall it, or remove the download in HACS. Then make sure the `custom_components/scorpiontrack` directory no longer exists, and delete it if it does. While that directory exists, it still replaces the built-in integration.
+5. In the repository's three-dot menu, select `Refresh information` (`Update information` in HACS), then install `ScorpionTrack Portal`. For a manual installation, copy `custom_components/scorpiontrack_portal` instead.
 6. Restart Home Assistant.
 7. Add `ScorpionTrack Portal` and set up each portal account or share again.
 8. Check that automations, scripts and dashboards still refer to the right entities. If an entity ID changed, for example by gaining a `_2` suffix, rename it from the entity's settings.
@@ -117,7 +117,7 @@ If you updated before deleting the old entries, they are left under the built-in
 
 Version 0.6.0 brings back the entities that 0.5.0 removed, disabled, so you can turn on any you want. They are new entities, so they start disabled whichever version you update from, and nothing you use today changes. Entity attributes stay removed.
 
-- **From 0.5.x:** update through HACS and restart. The entities appear, disabled, on each device.
+- **From 0.5.x:** update through the Marketplace or HACS and restart. The entities appear, disabled, on each device.
 - **From 0.4.0:** read [Upgrade to 0.5.0](#upgrade-to-050) first, because every 0.5.0 change still applies. The old entities are removed during the update and the new ones appear, disabled. Enable the ones your automations and dashboards use.
 - **New setups:** the entities are added disabled.
 
@@ -149,7 +149,7 @@ Differences from 0.4.0:
 Version 0.5.0 adopts Home Assistant Core's conventions for entities. Automations, scripts, templates and dashboards that use removed attributes or entities need updating. Create a backup before you update.
 
 - **From 0.3.x:** follow [Upgrade from ScorpionTrack Integration 0.3.x](#upgrade-from-scorpiontrack-integration-03x). You receive the 0.5.0 entities directly; then use the tables below to update anything that referred to the old ones.
-- **From 0.4.0:** update through HACS and restart. Each entry migrates automatically: the share link moves to `Reconfigure`, the speed-unit option is removed, and entities that no longer exist are removed from the entity registry. Existing Speed and Odometer entities keep their current display unit, and entities that are now disabled by default stay enabled on existing installations. To match a new setup, disable the entities you do not need from `Settings > Devices & services > Entities`. Deleting the entry and adding it again within 30 days does not reset them, because Home Assistant restores the previous entity settings.
+- **From 0.4.0:** update through the Marketplace or HACS and restart. Each entry migrates automatically: the share link moves to `Reconfigure`, the speed-unit option is removed, and entities that no longer exist are removed from the entity registry. Existing Speed and Odometer entities keep their current display unit, and entities that are now disabled by default stay enabled on existing installations. To match a new setup, disable the entities you do not need from `Settings > Devices & services > Entities`. Deleting the entry and adding it again within 30 days does not reset them, because Home Assistant restores the previous entity settings.
 
 ### What changed and what to do
 
@@ -366,25 +366,26 @@ actions:
 ### Update
 
 1. Create a Home Assistant backup and read the [release notes](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/releases).
-2. Open HACS and find `ScorpionTrack Portal`.
-3. If a release is missing, use the HACS three-dot menu and select `Update information` to refresh repository metadata.
-4. Select `Download` or `Redownload` to install the release.
-5. Restart Home Assistant.
-6. Confirm the expected version in HACS and verify each config entry and vehicle entity.
+2. Open `Settings > Updates` and install the `ScorpionTrack Portal` update.
+3. If a release is missing, open `ScorpionTrack Portal` in the Marketplace (HACS before Home Assistant 2026.11) and select `Refresh information` (`Update information` in HACS) from the three-dot menu.
+4. Restart Home Assistant.
+5. Confirm the expected version in the Marketplace or HACS and verify each config entry and vehicle entity.
 
-`Update information` refreshes HACS metadata; it does not download integration files.
+Refreshing the information does not download integration files.
 
 ### Roll back
 
+Restoring the backup you made before updating is the safest way back. To change only the integration:
+
 1. Create a backup.
-2. Open the repository's three-dot menu in HACS and select `Redownload`.
-3. Under `Need a different version?`, select the previous release.
-4. Download it, restart Home Assistant, and verify the config entries.
+2. Open `ScorpionTrack Portal` in the Marketplace and select `Install another version` from the three-dot menu. In HACS, select `Redownload`, then `Need a different version?`.
+3. Select the previous release and install it.
+4. Restart Home Assistant and verify the config entries.
 5. Restore the backup or return to the latest release if the older version cannot load the current entries.
 
 Rolling back from 0.6.0 to 0.5.x leaves the entities that 0.6.0 brought back in the entity registry. Any you enabled show as unavailable until you update again or delete them.
 
-Do not roll back to 0.3.x or earlier with HACS. Those versions use the built-in `scorpiontrack` domain, cannot load `ScorpionTrack Portal` entries and would replace the built-in integration again. Restore the backup taken before upgrading instead.
+Do not roll back to 0.3.x or earlier through the Marketplace or HACS. Those versions use the built-in `scorpiontrack` domain, cannot load `ScorpionTrack Portal` entries and would replace the built-in integration again. Restore the backup taken before upgrading instead.
 
 ### Move shared links to the built-in integration
 
@@ -401,12 +402,12 @@ Portal-account entries cannot be moved to the built-in integration because it su
 
 1. Create a backup.
 2. Remove every ScorpionTrack Portal config entry from `Settings > Devices & services`.
-3. Remove this repository from HACS, or delete `custom_components/scorpiontrack_portal` for a manual installation.
+3. Uninstall `ScorpionTrack Portal` in the Marketplace, or remove it in HACS. For a manual installation, delete `custom_components/scorpiontrack_portal`.
 4. Restart Home Assistant.
 
 Removing ScorpionTrack Portal does not affect entries in the built-in ScorpionTrack integration.
 
-Removing repository files from HACS does not remove related Home Assistant configuration, which is why the config entries must be removed first.
+Remove the config entries first: the Marketplace will not uninstall an integration that is still set up, and HACS leaves its configuration behind.
 
 ## Security and privacy
 
@@ -425,7 +426,7 @@ Report security problems privately through the repository's [security advisory f
 
 | Symptom | Check |
 | --- | --- |
-| Release is missing in HACS | Select `Update information`, then reopen the download dialog |
+| Release is missing in the Marketplace or HACS | Select `Refresh information` (`Update information` in HACS) from the repository's three-dot menu, then check again |
 | Portal login is rejected | Confirm the credentials in the ScorpionTrack portal and complete any portal-side verification first |
 | Share is unavailable | Confirm the link is still active, has not expired, and contains at least one vehicle |
 | Entities stop updating | Check the config-entry status, Home Assistant logs, and ScorpionTrack service availability |
@@ -447,7 +448,7 @@ logger:
 
 Before opening a [bug report](https://github.com/Herbertmt978/HA-ScorpionTrack-Integration/issues/new/choose), include:
 
-- Home Assistant, HACS, and integration versions
+- Home Assistant and integration versions, and the HACS version if you use it
 - portal-account or shared-link setup mode
 - clear reproduction steps and expected behaviour
 - sanitized diagnostics and the smallest relevant log extract

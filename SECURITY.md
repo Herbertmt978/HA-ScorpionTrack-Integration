@@ -41,7 +41,7 @@ The main security-sensitive areas are:
 - diagnostics, logs, and entity attributes that could reveal identity or location
 - writable account actions and vehicle controls
 
-Reports about Home Assistant Core, HACS, GitHub, or ScorpionTrack's own services should be sent to the relevant project or provider unless the vulnerability is caused by this custom integration.
+Reports about Home Assistant Core and its Marketplace, HACS, GitHub, or ScorpionTrack's own services should be sent to the relevant project or provider unless the vulnerability is caused by this custom integration.
 
 ## Disclosure
 

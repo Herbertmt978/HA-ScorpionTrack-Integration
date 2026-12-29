@@ -22,7 +22,7 @@ package = false
 required-version = ">=0.13.4,<0.14"
 prerelease = "allow"
 # Keep the HA 2026.8 compatibility fixture while replacing vulnerable
-# transitive pins in development/CI only, not HACS installs. Patched aiohttp
+# transitive pins in development/CI only, not Marketplace installs. Patched aiohttp
 # also requires a newer yarl than the historical HA fixture.
 override-dependencies = [
   "cryptography==50.0.1",
@@ -39,7 +39,9 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 timeout = 10
-addopts = "-ra --strict-config --strict-markers"
+# Home Assistant 2026.11 and later need the respx plugin off, so their httpx
+# alias loads first. The HTTP mocks still work.
+addopts = "-ra --strict-config --strict-markers -p no:respx"
 
 [tool.mypy]
 # Mirrors Home Assistant Core's strict typing settings for integrations.

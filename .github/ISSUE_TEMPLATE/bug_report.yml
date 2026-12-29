@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem with the HACS custom integration
+description: Report a reproducible problem with the ScorpionTrack Portal custom integration
 title: "[Bug]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Use this form only for the HACS custom integration. Security vulnerabilities must be reported privately through the Security Policy link below.
+        Use this form only for the ScorpionTrack Portal custom integration. Security vulnerabilities must be reported privately through the Security Policy link below.
 
   - type: input
     id: home_assistant_version
@@ -23,11 +23,14 @@ body:
     validations:
       required: true
 
-  - type: input
-    id: hacs_version
+  - type: dropdown
+    id: installation_method
     attributes:
-      label: HACS version
-      description: Enter "manual installation" if HACS was not used.
+      label: Installation method
+      options:
+        - Marketplace (Home Assistant 2026.11 or later)
+        - HACS (before Home Assistant 2026.11)
+        - Manual installation
     validations:
       required: true
 
@@ -86,5 +89,5 @@ body:
           required: true
         - label: This report contains no credentials, API keys, cookies, session data, complete or partial share tokens, registrations, identifiers, alert contents, alert screenshots, addresses, coordinates, or location screenshots.
           required: true
-        - label: This report is for the HACS custom integration, not the built-in Home Assistant integration.
+        - label: This report is for the ScorpionTrack Portal custom integration, not the built-in Home Assistant integration.
           required: true
