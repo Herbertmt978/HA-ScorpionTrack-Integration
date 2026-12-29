@@ -40,6 +40,7 @@ from .account_api import (
     ScorpionTrackVehicleSummary,
 )
 from .const import (
+    ACCOUNT_REFRESH_MARGIN,
     ACCOUNT_SCAN_INTERVAL,
     DOMAIN,
     MANUFACTURER,
@@ -78,8 +79,11 @@ class ScorpionTrackAccountCoordinator(DataUpdateCoordinator[ScorpionTrackAccount
         self.share_last_exception_type: str | None = None
         self.matched_share_vehicle_count = 0
         self._account_data: ScorpionTrackAccountData | None = None
-        self._last_account_refresh: datetime | None = None
+        self._account_refresh_due: datetime | None = None
         self._force_account_refresh = False
+        self._poll_interval = (
+            SHARE_SCAN_INTERVAL if share_client is not None else ACCOUNT_SCAN_INTERVAL
+        )
         email_hash = stable_hash(entry.data[CONF_EMAIL])
         unique_id_suffix = (entry.unique_id or "").removeprefix("account_")
         self.account_identifier = (
@@ -96,11 +100,7 @@ class ScorpionTrackAccountCoordinator(DataUpdateCoordinator[ScorpionTrackAccount
             _LOGGER,
             config_entry=entry,
             name=f"{DOMAIN}_{entry.entry_id}",
-            update_interval=(
-                SHARE_SCAN_INTERVAL
-                if share_client is not None
-                else ACCOUNT_SCAN_INTERVAL
-            ),
+            update_interval=self._poll_interval,
         )
 
     @property
@@ -135,16 +135,23 @@ class ScorpionTrackAccountCoordinator(DataUpdateCoordinator[ScorpionTrackAccount
         """Fetch updated account data."""
         now = dt_util.utcnow()
         account = self._account_data
+        refresh_due = self._account_refresh_due
         if (
             account is None
-            or self._last_account_refresh is None
+            or refresh_due is None
             or self._force_account_refresh
-            or now - self._last_account_refresh >= ACCOUNT_SCAN_INTERVAL
+            or now >= refresh_due - ACCOUNT_REFRESH_MARGIN
         ):
+            # If this refresh fails, retry it at the normal polling interval.
+            self.update_interval = self._poll_interval
             account = await self._async_refresh_account()
             self._account_data = account
-            self._last_account_refresh = now
+            self._account_refresh_due = refresh_due = now + ACCOUNT_SCAN_INTERVAL
             self._force_account_refresh = False
+
+        # Share polls do not divide evenly into the account interval, so poll
+        # sooner when the account refresh is due before the next share poll.
+        self.update_interval = min(self._poll_interval, refresh_due - now)
 
         if self.share_client is not None:
             account = await self._async_merge_share(self.share_client, account)

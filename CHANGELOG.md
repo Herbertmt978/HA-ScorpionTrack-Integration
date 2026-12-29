@@ -8,6 +8,12 @@ All notable changes to this project are documented here.
 
 - ScorpionTrack Portal is in the HACS default list, so the README's installation steps now start with searching for it in HACS rather than adding a custom repository.
 
+### Fixed
+
+- A vehicle's tracker no longer looks freshly changed at every refresh, in every setup mode. Its last changed time now moves only when the tracker's state does, for example from home to away, so automation conditions with a duration, such as "home for 10 minutes", work. An automation triggered by any update of the tracker no longer runs at refreshes that bring nothing new. The Last reported sensor still shows when the vehicle sent its position.
+- Hybrid entries refresh portal-account data every 5 minutes as documented, instead of every 6. The shared location is also refreshed at those times.
+- A portal-account entry without a share no longer occasionally waits 10 minutes for new data when a refresh starts slightly early.
+
 ## 0.6.1 - 2026-10-31
 
 ### Fixed

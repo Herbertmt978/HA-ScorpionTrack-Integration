@@ -51,7 +51,24 @@ async def async_setup_entry(
     )
 
 
-class ScorpionTrackAccountTracker(ScorpionTrackAccountVehicleEntity, TrackerEntity):
+class ScorpionTrackTracker(TrackerEntity):
+    """Tracker whose state times change only when the vehicle's do."""
+
+    @property
+    @override
+    def force_update(self) -> bool:
+        """Return False so an unchanged refresh is not a new state.
+
+        TrackerEntity forces every update because it expects pushed locations.
+        This one is polled, so forcing would restart last_changed, and any
+        condition with a duration, at every poll.
+        """
+        return False
+
+
+class ScorpionTrackAccountTracker(
+    ScorpionTrackAccountVehicleEntity, ScorpionTrackTracker
+):
     """Represent the latest portal-account GPS location for a vehicle."""
 
     _attr_name = None
@@ -105,7 +122,7 @@ class ScorpionTrackAccountTracker(ScorpionTrackAccountVehicleEntity, TrackerEnti
         return float(position.accuracy)
 
 
-class ScorpionTrackShareTracker(ScorpionTrackShareVehicleEntity, TrackerEntity):
+class ScorpionTrackShareTracker(ScorpionTrackShareVehicleEntity, ScorpionTrackTracker):
     """Represent the latest shared GPS location for a vehicle."""
 
     _attr_name = None

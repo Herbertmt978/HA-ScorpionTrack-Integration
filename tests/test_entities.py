@@ -32,6 +32,9 @@ from custom_components.scorpiontrack_portal.account_api import (
     ScorpionTrackAccountData,
     ScorpionTrackAlertSummary,
 )
+from custom_components.scorpiontrack_portal.account_api import (
+    ScorpionTrackConnectionError as ScorpionTrackAccountConnectionError,
+)
 from custom_components.scorpiontrack_portal.binary_sensor import (
     ACCOUNT_BINARY_SENSORS,
     SHARE_BINARY_SENSORS,
@@ -360,6 +363,51 @@ async def test_share_status_ignores_gps_drift(
     assert _state(hass, entity_registry, "sensor", "101_2001_status").state == expected
 
 
+@pytest.mark.parametrize(
+    ("entry_fixture", "unique_id"),
+    [
+        ("share_config_entry", "101_2001_tracker"),
+        ("hybrid_account_config_entry", "42_2001_tracker"),
+    ],
+)
+async def test_tracker_state_times_follow_the_vehicle(
+    hass: HomeAssistant,
+    freezer: Any,
+    entity_registry: er.EntityRegistry,
+    request: pytest.FixtureRequest,
+    client_mocks: SimpleNamespace,
+    mock_share: ScorpionTrackShare,
+    entry_fixture: str,
+    unique_id: str,
+) -> None:
+    """A refresh without news leaves the tracker's state times alone."""
+    client_mocks.share.async_get_share.return_value = _with_share_position(
+        mock_share, timestamp=dt_util.utcnow()
+    )
+    await setup_integration(hass, request.getfixturevalue(entry_fixture))
+    before = _state(hass, entity_registry, "device_tracker", unique_id)
+
+    await _async_advance_poll(hass, freezer, SHARE_SCAN_INTERVAL)
+
+    assert client_mocks.share.async_get_share.await_count == 2
+    unchanged = _state(hass, entity_registry, "device_tracker", unique_id)
+    assert unchanged.last_changed == before.last_changed
+    assert unchanged.last_updated == before.last_updated
+
+    # A new position in the same zone updates the state without restarting how
+    # long the vehicle has been there.
+    client_mocks.share.async_get_share.return_value = _with_share_position(
+        mock_share, latitude=51.6, timestamp=dt_util.utcnow()
+    )
+    await _async_advance_poll(hass, freezer, SHARE_SCAN_INTERVAL)
+
+    moved = _state(hass, entity_registry, "device_tracker", unique_id)
+    assert moved.state == before.state
+    assert moved.attributes["latitude"] == 51.6
+    assert moved.last_changed == before.last_changed
+    assert moved.last_updated > before.last_updated
+
+
 async def test_hybrid_account_uses_newer_share_position(
     hass: HomeAssistant,
     entity_registry: er.EntityRegistry,
@@ -433,6 +481,97 @@ async def test_hybrid_account_polls_share_faster_than_account(
     await _async_advance_poll(hass, freezer, SHARE_SCAN_INTERVAL)
 
     assert client_mocks.share.async_get_share.await_count == 4
+    assert client_mocks.account.async_refresh_account.await_count == 2
+
+
+async def test_hybrid_account_data_refreshes_every_five_minutes(
+    hass: HomeAssistant,
+    freezer: Any,
+    hybrid_account_config_entry: MockConfigEntry,
+    client_mocks: SimpleNamespace,
+    mock_account: ScorpionTrackAccountData,
+    mock_share: ScorpionTrackShare,
+) -> None:
+    """The two-minute share polls do not push the account refresh back."""
+    start = dt_util.utcnow()
+    account_seconds: list[float] = []
+    share_seconds: list[float] = []
+
+    async def _refresh_account() -> ScorpionTrackAccountData:
+        account_seconds.append((dt_util.utcnow() - start).total_seconds())
+        return mock_account
+
+    async def _get_share() -> ScorpionTrackShare:
+        share_seconds.append((dt_util.utcnow() - start).total_seconds())
+        return mock_share
+
+    freezer.move_to(start)
+    client_mocks.account.async_refresh_account.side_effect = _refresh_account
+    client_mocks.share.async_get_share.side_effect = _get_share
+    await setup_integration(hass, hybrid_account_config_entry)
+
+    for _ in range(60):
+        freezer.tick(timedelta(seconds=10))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    assert account_seconds == [0, 300, 600]
+    assert share_seconds == [0, 120, 240, 300, 420, 540, 600]
+
+
+async def test_hybrid_account_failure_is_retried_at_the_next_share_poll(
+    hass: HomeAssistant,
+    freezer: Any,
+    entity_registry: er.EntityRegistry,
+    hybrid_account_config_entry: MockConfigEntry,
+    client_mocks: SimpleNamespace,
+    mock_account: ScorpionTrackAccountData,
+) -> None:
+    """A failed account refresh waits the normal two minutes before a retry."""
+    freezer.move_to(FIXED_NOW)
+    await setup_integration(hass, hybrid_account_config_entry)
+    client_mocks.account.async_refresh_account.side_effect = (
+        ScorpionTrackAccountConnectionError("connection failed")
+    )
+
+    for minutes in (2, 2, 1):
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    assert client_mocks.account.async_refresh_account.await_count == 2
+    speed = _state(hass, entity_registry, "sensor", "42_2001_speed")
+    assert speed.state == STATE_UNAVAILABLE
+
+    client_mocks.account.async_refresh_account.side_effect = None
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert client_mocks.account.async_refresh_account.await_count == 2
+
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert client_mocks.account.async_refresh_account.await_count == 3
+    speed = _state(hass, entity_registry, "sensor", "42_2001_speed")
+    assert speed.state != STATE_UNAVAILABLE
+
+
+async def test_account_poll_arriving_early_is_not_skipped(
+    hass: HomeAssistant,
+    freezer: Any,
+    account_config_entry: MockConfigEntry,
+    client_mocks: SimpleNamespace,
+) -> None:
+    """A scheduled poll a moment short of five minutes still refreshes the account."""
+    await setup_integration(hass, account_config_entry)
+
+    # The coordinator schedules polls from whole seconds, so one can start just
+    # before the full interval has passed since the previous poll started.
+    freezer.tick(ACCOUNT_SCAN_INTERVAL - timedelta(milliseconds=2))
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=1))
+    await hass.async_block_till_done()
+
     assert client_mocks.account.async_refresh_account.await_count == 2
 
 
